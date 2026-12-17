@@ -75,6 +75,19 @@ export function getCancelEventAction(context: BookingActionContext): ActionType 
   };
 }
 
+export function getPermanentlyDeleteAction(context: BookingActionContext): ActionType {
+  const { booking, t } = context;
+
+  return {
+    id: "permanently_delete",
+    label: t("permanently_delete_booking"),
+    icon: "trash",
+    color: "destructive",
+    disabled: isActionDisabled("permanently_delete", context),
+    bookingUid: booking.uid,
+  };
+}
+
 export function getVideoOptionsActions(context: BookingActionContext): ActionType[] {
   const { booking, isBookingInPast, isConfirmed, isCalVideoLocation, t } = context;
 
@@ -262,6 +275,8 @@ export function isActionDisabled(actionId: string, context: BookingActionContext
       );
     case "cancel":
       return isDisabledCancelling || isBookingInPast || isCancelled || isRejected;
+    case "permanently_delete":
+      return !isCancelled;
     case "view_recordings":
       return !(isBookingInPast && booking.status === BookingStatus.ACCEPTED && context.isCalVideoLocation);
     case "meeting_session_details":
@@ -287,6 +302,8 @@ export function getActionLabel(actionId: string, context: BookingActionContext):
       return (isTabRecurring || context.isTabUnconfirmed) && isRecurring ? t("confirm_all") : t("confirm");
     case "cancel":
       return isTabRecurring && isRecurring ? t("cancel_all_remaining") : t("cancel_event");
+    case "permanently_delete":
+      return t("permanently_delete_booking");
     case "no_show":
       return attendeeList.length === 1 && attendeeList[0].noShow
         ? t("unmark_as_no_show")

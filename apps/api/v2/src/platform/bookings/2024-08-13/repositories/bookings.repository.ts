@@ -243,6 +243,14 @@ export class BookingsRepository_2024_08_13 {
     });
   }
 
+  async deleteByUid(bookingUid: string) {
+    return this.dbWrite.prisma.booking.delete({
+      where: {
+        uid: bookingUid,
+      },
+    });
+  }
+
   async updateBooking(bookingUid: string, body: Prisma.BookingUpdateInput) {
     return this.dbWrite.prisma.booking.update({
       where: {

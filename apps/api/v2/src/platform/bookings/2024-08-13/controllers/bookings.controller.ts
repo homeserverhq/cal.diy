@@ -25,6 +25,7 @@ import {
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -51,6 +52,7 @@ import { BookingReferencesOutput_2024_08_13 } from "@/platform/bookings/2024-08-
 import { CalendarLinksOutput_2024_08_13 } from "@/platform/bookings/2024-08-13/outputs/calendar-links.output";
 import { CancelBookingOutput_2024_08_13 } from "@/platform/bookings/2024-08-13/outputs/cancel-booking.output";
 import { CreateBookingOutput_2024_08_13 } from "@/platform/bookings/2024-08-13/outputs/create-booking.output";
+import { DeleteBookingOutput_2024_08_13 } from "@/platform/bookings/2024-08-13/outputs/delete-booking.output";
 import { MarkAbsentBookingOutput_2024_08_13 } from "@/platform/bookings/2024-08-13/outputs/mark-absent.output";
 import { ReassignBookingOutput_2024_08_13 } from "@/platform/bookings/2024-08-13/outputs/reassign-booking.output";
 import { RescheduleBookingOutput_2024_08_13 } from "@/platform/bookings/2024-08-13/outputs/reschedule-booking.output";
@@ -384,6 +386,31 @@ export class BookingsController_2024_08_13 {
     return {
       status: SUCCESS_STATUS,
       data: cancelledBooking,
+    };
+  }
+
+  @Delete("/:bookingUid")
+  @HttpCode(HttpStatus.OK)
+  @Permissions([BOOKING_WRITE])
+  @UseGuards(ApiAuthGuard, BookingUidGuard)
+  @ApiHeader(API_KEY_OR_ACCESS_TOKEN_HEADER)
+  @ApiOperation({
+    summary: "Permanently delete a cancelled booking",
+    description: `Permanently deletes a single cancelled booking by its UID and all associated booking data. This action cannot be undone.
+
+    Only cancelled bookings can be permanently deleted. The authenticated user must be the booking host/organizer, a team admin/owner, an organization admin/owner, or a system admin.
+
+    <Note>Please make sure to pass in the cal-api-version header value as mentioned in the Headers section. Not passing the correct value will default to an older version of this endpoint.</Note>
+    `,
+  })
+  async deleteBooking(
+    @Param("bookingUid") bookingUid: string,
+    @GetUser() user: ApiAuthGuardUser
+  ): Promise<DeleteBookingOutput_2024_08_13> {
+    await this.bookingsService.deleteBooking(bookingUid, user);
+
+    return {
+      status: SUCCESS_STATUS,
     };
   }
 

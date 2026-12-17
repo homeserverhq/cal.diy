@@ -5,6 +5,7 @@ import { BookingStatus, SchedulingType } from "@calcom/prisma/enums";
 import {
   getPendingActions,
   getCancelEventAction,
+  getPermanentlyDeleteAction,
   getVideoOptionsActions,
   getEditEventActions,
   getAfterEventActions,
@@ -211,6 +212,27 @@ describe("Booking Actions", () => {
       const action = getCancelEventAction(context);
 
       expect(action.label).toBe("cancel_all_remaining");
+    });
+  });
+
+  describe("getPermanentlyDeleteAction", () => {
+    it("should be enabled for cancelled bookings", () => {
+      const context = createMockContext({ isCancelled: true });
+      const action = getPermanentlyDeleteAction(context);
+
+      expect(action).toEqual({
+        id: "permanently_delete",
+        label: "permanently_delete_booking",
+        icon: "trash",
+        color: "destructive",
+        disabled: false,
+        bookingUid: "booking-123",
+      });
+    });
+
+    it("should be disabled for non-cancelled bookings", () => {
+      const context = createMockContext({ isCancelled: false });
+      expect(getPermanentlyDeleteAction(context).disabled).toBe(true);
     });
   });
 
@@ -691,6 +713,7 @@ describe("Booking Actions", () => {
       expect(getActionLabel("reject", context)).toBe("reject");
       expect(getActionLabel("confirm", context)).toBe("confirm");
       expect(getActionLabel("cancel", context)).toBe("cancel_event");
+      expect(getActionLabel("permanently_delete", context)).toBe("permanently_delete_booking");
     });
 
     it("should return correct labels for recurring bookings", () => {

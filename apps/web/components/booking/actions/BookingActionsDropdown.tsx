@@ -21,6 +21,7 @@ import { AddGuestsDialog } from "@components/dialog/AddGuestsDialog";
 import { CancelBookingDialog } from "@components/dialog/CancelBookingDialog";
 import { ChargeCardDialog } from "@components/dialog/ChargeCardDialog";
 import { EditLocationDialog } from "@components/dialog/EditLocationDialog";
+import { PermanentlyDeleteBookingDialog } from "@components/dialog/PermanentlyDeleteBookingDialog";
 import { ReassignDialog } from "@components/dialog/ReassignDialog";
 import { RejectionReasonDialog } from "@components/dialog/RejectionReasonDialog";
 import { ReportBookingDialog } from "@components/dialog/ReportBookingDialog";
@@ -37,6 +38,7 @@ import {
   getCancelEventAction,
   getEditEventActions,
   getPendingActions,
+  getPermanentlyDeleteAction,
   getReportAction,
   shouldShowEditActions,
   shouldShowPendingActions,
@@ -122,6 +124,8 @@ export function BookingActionsDropdown({
   );
   const isCancelDialogOpen = useBookingActionsStoreContext((state) => state.isCancelDialogOpen);
   const setIsCancelDialogOpen = useBookingActionsStoreContext((state) => state.setIsCancelDialogOpen);
+  const isDeleteDialogOpen = useBookingActionsStoreContext((state) => state.isDeleteDialogOpen);
+  const setIsDeleteDialogOpen = useBookingActionsStoreContext((state) => state.setIsDeleteDialogOpen);
 
   const cardCharged = booking?.payment[0]?.success;
 
@@ -246,6 +250,8 @@ export function BookingActionsDropdown({
 
   const cancelEventAction = getCancelEventAction(actionContext);
   const showPastBookingCancelTooltip = isBookingInPast && cancelEventAction.disabled;
+  const permanentlyDeleteAction = getPermanentlyDeleteAction(actionContext);
+  const showPermanentlyDeleteTooltip = permanentlyDeleteAction.disabled;
 
   // Get pending actions (accept/reject) - only for details context
   const shouldShowPending = shouldShowPendingActions(actionContext);
@@ -487,6 +493,15 @@ export function BookingActionsDropdown({
         internalNotePresets={[]}
         eventTypeMetadata={booking.eventType?.metadata}
       />
+      <PermanentlyDeleteBookingDialog
+        isOpenDialog={isDeleteDialogOpen}
+        setIsOpenDialog={setIsDeleteDialogOpen}
+        booking={{
+          id: booking.id,
+          uid: booking.uid,
+          title: booking.title,
+        }}
+      />
     </>
   );
 
@@ -504,13 +519,15 @@ export function BookingActionsDropdown({
     // Check report and cancel actions
     const isReportAvailable = !reportActionWithHandler.disabled;
     const isCancelAvailable = !cancelEventAction.disabled;
+    const isPermanentlyDeleteAvailable = !permanentlyDeleteAction.disabled;
 
     return (
       hasAvailablePendingAction ||
       hasAvailableEditAction ||
       hasAvailableAfterAction ||
       isReportAvailable ||
-      isCancelAvailable
+      isCancelAvailable ||
+      isPermanentlyDeleteAvailable
     );
   };
 
@@ -663,6 +680,35 @@ export function BookingActionsDropdown({
                   data-testid={cancelEventAction.id}
                   className={cancelEventAction.disabled ? "text-muted" : undefined}>
                   {cancelEventAction.label}
+                </DropdownItem>
+              </DropdownMenuItem>
+            </Tooltip>
+            <DropdownMenuSeparator />
+            <Tooltip
+              content={
+                permanentlyDeleteAction.disabled
+                  ? t("permanently_delete_booking_only_cancelled")
+                  : ""
+              }
+              side="left"
+              open={showPermanentlyDeleteTooltip ? undefined : false}>
+              <DropdownMenuItem
+                className="rounded-lg"
+                key={permanentlyDeleteAction.id}
+                disabled={permanentlyDeleteAction.disabled}>
+                <DropdownItem
+                  type="button"
+                  color={permanentlyDeleteAction.color}
+                  StartIcon={permanentlyDeleteAction.icon}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsDeleteDialogOpen(true);
+                  }}
+                  disabled={permanentlyDeleteAction.disabled}
+                  data-booking-uid={permanentlyDeleteAction.bookingUid}
+                  data-testid={permanentlyDeleteAction.id}
+                  className={permanentlyDeleteAction.disabled ? "text-muted" : undefined}>
+                  {permanentlyDeleteAction.label}
                 </DropdownItem>
               </DropdownMenuItem>
             </Tooltip>

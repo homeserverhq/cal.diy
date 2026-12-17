@@ -27,6 +27,7 @@ import {
 } from "@calcom/platform-types";
 import type { PrismaClient } from "@calcom/prisma";
 import type { EventType, Team, User } from "@calcom/prisma/client";
+import { BookingStatus } from "@calcom/prisma/enums";
 import {
   BadRequestException,
   ConflictException,
@@ -929,6 +930,30 @@ export class BookingsService_2024_08_13 {
     }
 
     return this.getBooking(bookingUid, authUser);
+  }
+
+  async deleteBooking(bookingUid: string, authUser: ApiAuthGuardUser) {
+    const booking = await this.bookingsRepository.getByUidWithEventType(bookingUid);
+    if (!booking) {
+      throw new NotFoundException(`Booking with uid=${bookingUid} was not found in the database`);
+    }
+
+    const isBookingOwner = authUser.isSystemAdmin || booking.userId === authUser.id;
+    const isEventTypeAdminOrOwner = booking.eventType
+      ? await this.eventTypeAccessService.userIsEventTypeAdminOrOwner(authUser, booking.eventType)
+      : false;
+
+    if (!isBookingOwner && !isEventTypeAdminOrOwner) {
+      throw new ForbiddenException(
+        `You do not have permission to delete booking with uid=${bookingUid}`
+      );
+    }
+
+    if (booking.status !== BookingStatus.CANCELLED) {
+      throw new BadRequestException("Only cancelled bookings can be permanently deleted.");
+    }
+
+    await this.bookingsRepository.deleteByUid(bookingUid);
   }
 
   private async getAllRecurringBookingsByIndividualUid(bookingUid: string, authUser: AuthOptionalUser) {

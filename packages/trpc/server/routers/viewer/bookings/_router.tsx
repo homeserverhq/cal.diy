@@ -5,6 +5,7 @@ import publicProcedure from "../../../procedures/publicProcedure";
 import { router } from "../../../trpc";
 import { ZAddGuestsInputSchema } from "./addGuests.schema";
 import { ZConfirmInputSchema } from "./confirm.schema";
+import { ZDeleteBookingInputSchema } from "./delete.schema";
 import { ZEditLocationInputSchema } from "./editLocation.schema";
 import { ZFindInputSchema } from "./find.schema";
 import { ZGetInputSchema } from "./get.schema";
@@ -36,6 +37,15 @@ export const bookingsRouter = router({
       ctx,
       input,
       source: "WEBAPP",
+    });
+  }),
+
+  delete: bookingsProcedure.input(ZDeleteBookingInputSchema).mutation(async ({ input, ctx }) => {
+    const { deleteBookingHandler } = await import("./delete.handler");
+
+    return deleteBookingHandler({
+      ctx,
+      input,
     });
   }),
 

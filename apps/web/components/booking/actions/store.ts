@@ -17,6 +17,7 @@ export type BookingActionsStore = {
   isOpenReportDialog: boolean;
   rerouteDialogIsOpen: boolean;
   isCancelDialogOpen: boolean;
+  isDeleteDialogOpen: boolean;
   isOpenWrongAssignmentDialog: boolean;
 
   // Dialog setters
@@ -32,6 +33,7 @@ export type BookingActionsStore = {
   setIsOpenReportDialog: React.Dispatch<React.SetStateAction<boolean>>;
   setRerouteDialogIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsCancelDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsDeleteDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsOpenWrongAssignmentDialog: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
@@ -50,6 +52,7 @@ export const createBookingActionsStore = () => {
     isOpenReportDialog: false,
     rerouteDialogIsOpen: false,
     isCancelDialogOpen: false,
+    isDeleteDialogOpen: false,
     isOpenWrongAssignmentDialog: false,
 
     // Dialog setters
@@ -103,6 +106,10 @@ export const createBookingActionsStore = () => {
     setIsCancelDialogOpen: (isOpen) =>
       set((state) => ({
         isCancelDialogOpen: typeof isOpen === "function" ? isOpen(state.isCancelDialogOpen) : isOpen,
+      })),
+    setIsDeleteDialogOpen: (isOpen) =>
+      set((state) => ({
+        isDeleteDialogOpen: typeof isOpen === "function" ? isOpen(state.isDeleteDialogOpen) : isOpen,
       })),
     setIsOpenWrongAssignmentDialog: (isOpen) =>
       set((state) => ({
